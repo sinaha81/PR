@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قیمت لحظه‌ای طلا، ارز و رمز ارز</title>
+    
+    <meta name="description" content="نمایش لحظه‌ای قیمت طلا، سکه، دلار، یورو و محبوب‌ترین رمز ارزها با به‌روزرسانی آنی.">
+    <meta name="keywords" content="قیمت لحظه ای, قیمت دلار, قیمت طلا, قیمت سکه, قیمت ارز, قیمت بیت کوین, قیمت اتریوم">
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#161b22">
+    <link rel="apple-touch-icon" href="sina.png">
+    
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden; /* Prevent scrollbars on the main page itself */
+            background-color: #0d1117;
+            font-family: sans-serif;
+        }
+
+        /* === THE CORRECT SOLUTION: IFRAME CLIPPING CONTAINER === */
+        .iframe-container {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* This will hide the scrollbar of the child iframe */
+        }
+
+        .iframe-container iframe {
+            border: none;
+            /* Make the iframe slightly wider than the container to push the scrollbar out of view */
+            width: calc(100% + 20px); 
+            height: 100%;
+        }
+        /* ======================================================= */
+
+        #install-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            display: none;
+            padding: 10px 16px;
+            background-color: #f0b90b;
+            color: #161b22;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            z-index: 1000;
+        }
+
+        #install-button:hover {
+            transform: translateY(-2px);
+            background-color: #ffca28;
+        }
+    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500&display=swap">
+</head>
+<body>
+    <!-- The iframe is now wrapped in a container div -->
+    <div class="iframe-container">
+        <iframe src="https://price-ui.tvsina.workers.dev/" title="نمایشگر قیمت لحظه‌ای"></iframe>
+    </div>
+
+    <button id="install-button">نصب اپلیکیشن</button>
+
+    <script>
+        // PWA Installation & Service Worker Logic (No changes needed here)
+        const installButton = document.getElementById('install-button');
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installButton.style.display = 'block';
+        });
+
+        installButton.addEventListener('click', async () => {
+            if (!deferredPrompt) { return; }
+            installButton.style.display = 'none';
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            installButton.style.display = 'none';
+            deferredPrompt = null;
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/goldp/sw.js')
+                    .then(reg => console.log('ServiceWorker registration successful.'))
+                    .catch(err => console.log('ServiceWorker registration failed: ', err));
+            });
+        }
+    </script>
+
+</body>
+</html>
